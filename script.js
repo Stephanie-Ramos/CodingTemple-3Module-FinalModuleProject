@@ -315,41 +315,86 @@ async function getJoke() {
     }
 }
 
-// PUBLIC APIS
+
+// PUBLIC APIS (MEDIASTACK - NEWS)
 async function getPublicApiInfo() {
     // Get the output container
     const container = document.getElementById('publicapi-output');
 
     try {
         // Show loading message
-        container.textContent = 'Loading website screenshot...';
+        showLoading(container, 'Loading latest news...');
 
-        const url = 'https://facebook.com';
+        // Build the API URL
+        const url = new URL('https://api.apilayer.net/mediastack/v1/news');
 
-        const screenshotUrl = `https://api.screenshotlayer.com/api/capture?access_key=YOUR_SCREENSHOTLAYER_API_KEY&url=${encodeURIComponent(url)}`;
+        url.search = new URLSearchParams({
+            access_key: 'ddb2bff352642e86af8fe85af1c7f5a0',
+            keywords: 'tennis',
+            countries: 'us,gb,de',
+            limit: '5'
+        });
 
-        // Create an image element
-        const img = document.createElement('img');
+        // Fetch news articles
+        const response = await fetch(url);
 
-        img.src = screenshotUrl;
-        img.alt = `Screenshot of ${url}`;
+        // Check if the API request was successful
+        if (!response.ok) {
+            throw new Error(`HTTP Error: ${response.status}`);
+        }
 
-        // Wait for the screenshot image to load
-        img.onload = () => {
-            container.innerHTML = '';
-            container.appendChild(img);
-        };
+        // Convert the API response into JSON
+        const data = await response.json();
 
-        // Handle image loading errors
-        img.onerror = () => {
-            container.textContent = 'Unable to load website screenshot. Please try again.';
-            console.error('ScreenshotLayer API Error: Image failed to load.');
-        };
+        // Check if the API returned an error
+        if (data.error) {
+            throw new Error(
+                data.error.message || 'Mediastack API request failed.'
+            );
+        }
+
+        // Check if news articles are available
+        if (!Array.isArray(data.data) || data.data.length === 0) {
+            throw new Error('No news articles found.');
+        }
+
+        // Clear previous content
+        container.innerHTML = '';
+
+        // Display the top 5 news articles
+        data.data.slice(0, 5).forEach(article => {
+            const div = document.createElement('div');
+
+            const title = document.createElement('h3');
+            title.textContent = article.title || 'Untitled article';
+
+            const description = document.createElement('p');
+            description.textContent =
+                article.description || 'No description available.';
+
+            const source = document.createElement('p');
+            source.textContent = `📰 Source: ${article.source || 'Unknown'}`;
+
+            const link = document.createElement('a');
+            link.href = article.url;
+            link.textContent = 'Read Full Article';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+
+            div.appendChild(title);
+            div.appendChild(description);
+            div.appendChild(source);
+            div.appendChild(link);
+
+            container.appendChild(div);
+        });
 
     } catch (error) {
-        container.textContent = 'Unable to load website screenshot. Please try again.';
+        container.textContent =
+            'Unable to load news articles. Please try again.';
 
-        console.error('Public API Error:', error);
+        console.error('Mediastack API Error:', error);
     }
 }
+
 
