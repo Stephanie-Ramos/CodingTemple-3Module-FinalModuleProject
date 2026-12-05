@@ -2,6 +2,8 @@
 
 A simple **API Dashboard** built with HTML, CSS, and JavaScript. This project fetches data from multiple public APIs and displays it in an interactive grid layout.
 
+**[🚀 Live Demo – JavaScrip API Dashboard](https://stephanie-ramos.github.io/CodingTemple-3Module-FinalModuleProject/)**
+
 ## Features
 
 - 🐶 **Random Dog Image** – Fetch a random dog from the Dog API  
