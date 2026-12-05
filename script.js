@@ -6,6 +6,12 @@ function displayImage(containerId, url) {
     img.src = url; // Sets the src attribute of the <img> element to the provided URL.
     container.appendChild(img); // Adds the <img> element inside the container in the DOM.
 }
+
+// REUSABLE LOADING MESSAGE
+function showLoading(container, message) {
+    container.textContent = message;
+}
+
 // RANDOM DOG
 async function getDogImage() { // The async keyword allows us to use await inside the function, which makes it easier to work with promises like fetch().
     const container = document.getElementById('dog-output');
@@ -125,40 +131,38 @@ async function getWeather() {
 
 // CURRENCY (USD -> EUR)
 async function getExchangeRates() {
-    // Get the output container
     const container = document.getElementById('currency-output');
 
     try {
-        // Show loading message
-        container.textContent = 'Loading exchange rate...';
+        showLoading(container, 'Loading exchange rate...');
 
         const response = await fetch(
-            'https://v6.exchangerate-api.com/v6/YOUR_API_KEY/latest/USD'
+            'https://v6.exchangerate-api.com/v6/654e4290839e7e5bf46b1a39/latest/USD'
         );
 
-        // Check if the API request was successful
+        // Check HTTP response
         if (!response.ok) {
             throw new Error(`HTTP Error: ${response.status}`);
         }
 
-        // Convert the API response into JSON
+        // Convert API response into JSON
         const data = await response.json();
 
-        // Check if the exchange rate is available
-        if (
-            data.result !== 'success' ||
-            typeof data.conversion_rates?.EUR !== 'number'
-        ) {
+        // Check ExchangeRate-API response
+        if (data.result !== 'success') {
+            throw new Error(
+                `ExchangeRate API Error: ${data['error-type']}`
+            );
+        }
+
+        // Check if EUR rate exists
+        const rate = data.conversion_rates?.EUR;
+
+        if (typeof rate !== 'number') {
             throw new Error('EUR exchange rate is unavailable.');
         }
 
-        // Clear any previous content in the container
-        container.innerHTML = '';
-
-        // Get the USD to EUR conversion rate
-        const rate = data.conversion_rates.EUR;
-
-        // Display the exchange rate
+        // Display exchange rate
         container.textContent = `💱 1 USD = ${rate.toFixed(2)} EUR`;
 
     } catch (error) {
