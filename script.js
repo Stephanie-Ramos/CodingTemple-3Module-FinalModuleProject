@@ -179,10 +179,10 @@ async function getMovies() {
 
     try {
         // Show loading message
-        container.textContent = 'Loading trending movies...';
+        showLoading(container, 'Loading trending movies...');
 
         const response = await fetch(
-            'https://api.themoviedb.org/3/trending/movie/week?api_key=YOUR_TMDB_API_KEY'
+            'https://api.themoviedb.org/3/trending/movie/week?api_key=76b21021c2918f36c46e296f79b002c4'
         );
 
         // Check if the API request was successful
@@ -193,18 +193,25 @@ async function getMovies() {
         // Convert the API response into JSON
         const data = await response.json();
 
+        // Check if TMDB returned an error
+        if (data.success === false) {
+            throw new Error(data.status_message || 'TMDB API request failed.');
+        }
+
         // Check if movie results are available
         if (!Array.isArray(data.results) || data.results.length === 0) {
             throw new Error('No trending movies found.');
         }
 
-        // Clear any previous content in the container
+        // Clear previous content
         container.innerHTML = '';
 
         // Get top 5 movies
         data.results.slice(0, 5).forEach(movie => {
             const div = document.createElement('div');
+
             div.textContent = `🎬 ${movie.title}`;
+
             container.appendChild(div);
         });
 
